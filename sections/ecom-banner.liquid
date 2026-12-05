@@ -1,0 +1,780 @@
+{% comment %}
+  Ecom Banner
+  ------------------------------------------------------------------
+  Hero banner for the Gift Guide page, built from the Figma design
+  (desktop frame 1440 x 878, mobile frame 375 x 520).
+
+  Structure:
+    1. Top bar     – logo, tagline and "Choose gift" button.
+                     On mobile the tagline + button collapse into a
+                     dropdown opened by the hamburger.
+    2. Hero        – one background image (shared by desktop and
+                     mobile), heading, description and "Shop now" button.
+    3. Bottom strip – one line of text.
+
+  Every piece of text, link and image is editable from the customizer.
+  Static CSS and JS live in this file's stylesheet and javascript tags,
+  so Shopify bundles them once, however many times the section is added.
+{% endcomment %}
+
+{%- liquid
+  # Fonts: the merchant picks the family; headings use the 500 weight of it.
+  assign font_regular = section.settings.font
+  assign font_medium = font_regular | font_modify: 'weight', '500'
+  if font_medium == blank
+    assign font_medium = font_regular
+  endif
+
+  assign logo_link = section.settings.logo_link | default: routes.root_url
+  assign menu_id = 'EcomBannerMenu-' | append: section.id
+-%}
+
+{%- capture arrow_small -%}
+  <svg class="ecom-banner__arrow ecom-banner__arrow--small" width="26" height="11" viewBox="0 0 25.5 11.0459" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <path d="M0.75 4.77297H0V6.27297H0.75V5.52297V4.77297ZM0.75 5.52297V6.27297H24.75V5.52297V4.77297H0.75V5.52297ZM25.2803 6.0533C25.5732 5.76041 25.5732 5.28553 25.2803 4.99264L20.5074 0.21967C20.2145 -0.0732231 19.7396 -0.0732231 19.4467 0.21967C19.1538 0.512564 19.1538 0.987437 19.4467 1.28033L23.6893 5.52297L19.4467 9.76561C19.1538 10.0585 19.1538 10.5334 19.4467 10.8263C19.7396 11.1192 20.2145 11.1192 20.5074 10.8263L25.2803 6.0533Z"/>
+  </svg>
+{%- endcapture -%}
+
+{%- capture arrow_large -%}
+  <svg class="ecom-banner__arrow ecom-banner__arrow--large" width="27" height="11" viewBox="0 0 27.0072 11.0459" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <path d="M0.75 4.77297H0V6.27297H0.75V5.52297V4.77297ZM0.75 5.52297V6.27297H26.2572V5.52297V4.77297H0.75V5.52297ZM26.7876 6.0533C27.0805 5.76041 27.0805 5.28553 26.7876 4.99264L22.0146 0.21967C21.7217 -0.0732231 21.2468 -0.0732231 20.9539 0.21967C20.6611 0.512564 20.6611 0.987437 20.9539 1.28033L25.1966 5.52297L20.9539 9.76561C20.6611 10.0585 20.6611 10.5334 20.9539 10.8263C21.2468 11.1192 21.7217 11.1192 22.0146 10.8263L26.7876 6.0533Z"/>
+  </svg>
+{%- endcapture -%}
+
+{%- comment -%} Font faces and font variables need Liquid, so they use the style tag. {%- endcomment -%}
+{% style %}
+  {{ font_regular | font_face: font_display: 'swap' }}
+  {{ font_medium | font_face: font_display: 'swap' }}
+
+  #shopify-section-{{ section.id }} {
+    --ecom-banner-font: {{ font_regular.family }}, {{ font_regular.fallback_families }};
+    --ecom-banner-font-medium-weight: {{ font_medium.weight }};
+  }
+{% endstyle %}
+
+<div class="ecom-banner">
+  {%- comment -%} 1. Top bar {%- endcomment -%}
+  {%- if section.settings.show_top_bar -%}
+    <ecom-banner-menu class="ecom-banner__bar">
+      <button
+        type="button"
+        class="ecom-banner__menu-toggle"
+        aria-expanded="false"
+        aria-controls="{{ menu_id }}"
+        aria-label="Menu"
+        data-menu-toggle
+      >
+        <svg width="20" height="12" viewBox="0 0 20 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path d="M1 6H19M1 1H19M1 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <a class="ecom-banner__logo" href="{{ logo_link }}">
+        {%- if section.settings.logo != blank -%}
+  {%- assign logo_width = section.settings.logo.aspect_ratio | times: 19 | round -%}
+          {{
+            section.settings.logo
+            | image_url: height: 38
+            | image_tag: class: 'ecom-banner__logo-img', alt: shop.name, height: 19, width: logo_width
+          }}
+        {%- else -%}
+          <span class="visually-hidden">{{ shop.name }}</span>
+          <svg class="ecom-banner__logo-svg" width="152" height="19" viewBox="0 0 151.444 19" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M25.0374 0C26.8497 0 28.5681 0.946852 29.5149 2.32948L27.7039 4.14171H27.1336C26.7583 3.33929 25.9324 2.84796 25.0374 2.84796C23.9721 2.84796 22.9734 3.72445 22.9141 4.84043C22.8709 5.67988 23.2561 6.20454 23.9511 6.65265C24.6992 7.13534 25.0053 7.33656 26.0213 7.89455C27.1286 8.50315 29.9297 9.6969 29.9297 12.8387C29.9297 15.936 27.341 18.8173 24.0017 18.8173C23.5733 18.8173 22.7968 18.7692 22.2166 18.6358C20.5809 18.2396 19.5884 17.6211 18.5156 16.3582L20.8451 13.9769L21.6475 14.6497C22.0092 14.9336 22.8042 15.5052 23.561 15.6076C25.0991 15.8163 26.1312 14.799 26.3312 13.7954C26.4904 13.0029 26.2892 11.8202 25.0115 11.2079C25.0115 11.2079 22.7079 9.92775 21.6981 9.34384C20.6698 8.74881 19.5761 7.12423 19.5761 5.17744C19.5761 3.72815 20.2402 2.32454 21.3105 1.34683C22.1376 0.588851 23.2721 0 25.0374 0Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M38.6195 0C40.4317 0 42.1501 0.946852 43.0969 2.32948L41.2859 4.14171H40.7156C40.3403 3.33929 39.5145 2.84796 38.6195 2.84796C37.5541 2.84796 36.5554 3.72445 36.4961 4.84043C36.4529 5.67988 36.8381 6.20454 37.5331 6.65265C38.2812 7.13534 38.5874 7.33656 39.6033 7.89455C40.7107 8.50315 43.5117 9.6969 43.5117 12.8387C43.5117 15.936 40.923 18.8173 37.5837 18.8173C37.1554 18.8173 36.3789 18.7692 35.7987 18.6358C34.163 18.2396 33.1704 17.6211 32.0977 16.3582L34.4271 13.9769L35.2296 14.6497C35.5913 14.9336 36.3863 15.5052 37.143 15.6076C38.6812 15.8163 39.7132 14.799 39.9132 13.7954C40.0724 13.0029 39.8712 11.8202 38.5935 11.2079C38.5935 11.2079 36.29 9.92775 35.2802 9.34384C34.2518 8.74881 33.1581 7.12423 33.1581 5.17744C33.1581 3.72815 33.8222 2.32454 34.8925 1.34683C35.7196 0.588851 36.8541 0 38.6195 0Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M15.4497 0V18.2741L15.0868 18.6358H12.3438V0.362939L12.7055 0H15.4497Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M54.9937 0C57.465 0 59.835 0.981706 61.5825 2.72915C63.3299 4.4766 64.3116 6.84665 64.3116 9.31791C64.3116 11.7892 63.3299 14.1592 61.5825 15.9067C59.835 17.6541 57.465 18.6358 54.9937 18.6358C52.5224 18.6358 50.1524 17.6541 48.4049 15.9067C46.6575 14.1592 45.6758 11.7892 45.6758 9.31791C45.6758 6.84665 46.6575 4.4766 48.4049 2.72915C50.1524 0.981706 52.5224 0 54.9937 0ZM54.9925 3.10721C54.1766 3.10729 53.3688 3.26806 52.6151 3.58034C51.8614 3.89263 51.1765 4.35031 50.5997 4.92726C49.4347 6.09245 48.7804 7.67271 48.7805 9.32038C48.7807 10.9681 49.4354 12.5482 50.6006 13.7131C51.7658 14.8781 53.346 15.5325 54.9937 15.5323C56.6414 15.5323 58.2216 14.8778 59.3866 13.7127C60.5517 12.5476 61.2063 10.9674 61.2063 9.31976C61.2063 7.67209 60.5517 6.0919 59.3866 4.92682C58.2216 3.76174 56.6414 3.10721 54.9937 3.10721H54.9925Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M9.31791 0V2.74427L8.95497 3.10597H6.21194V18.6358H3.10597V3.10597H0V0.362939L0.362938 0H9.31791Z"/>
+          <g transform="translate(76.656 0)">
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M59.6195 0L71.6805 12.0609V0.724644L72.0434 0.361705H74.4247L74.7877 0.724644V18.9975H74.2173L62.3638 7.14398V18.6358L62.0008 18.9975H59.6195L59.2578 18.6358V0.361705L59.6195 0Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M3.36521 0L8.07602 11.3635L12.7868 0H16.1508L8.43772 18.6371L8.07602 19L7.71307 18.6371L0 0H3.36521Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M31.2093 0C33.0215 0 34.7399 0.946852 35.6868 2.32948L33.8758 4.14171H33.3055C32.9302 3.33929 32.1043 2.84796 31.2093 2.84796C30.1439 2.84796 29.1452 3.72445 29.086 4.84043C29.0428 5.67988 29.4279 6.20454 30.1229 6.65265C30.871 7.13534 31.1772 7.33656 32.1932 7.89455C33.3005 8.50315 36.1016 9.6969 36.1016 12.8387C36.1016 15.936 33.5129 18.8173 30.1736 18.8173C29.7452 18.8173 28.9687 18.7692 28.3885 18.6358C26.7528 18.2396 25.7603 17.6211 24.6875 16.3582L27.017 13.9769L27.8194 14.6497C28.1811 14.9336 28.9761 15.5052 29.7329 15.6076C31.271 15.8163 32.3031 14.799 32.503 13.7954C32.6623 13.0029 32.4611 11.8202 31.1834 11.2079C31.1834 11.2079 28.8798 9.92775 27.87 9.34384C26.8417 8.74881 25.7479 7.12423 25.7479 5.17744C25.7479 3.72815 26.4121 2.32454 27.4824 1.34683C28.3095 0.588851 29.444 0 31.2093 0Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M21.6216 0V18.2741L21.2587 18.6358H18.5156V0.362939L18.8773 0H21.6216Z"/>
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M47.5874 0C50.0587 0 52.4288 0.981706 54.1762 2.72915C55.9237 4.4766 56.9054 6.84665 56.9054 9.31791C56.9054 11.7892 55.9237 14.1592 54.1762 15.9067C52.4288 17.6541 50.0587 18.6358 47.5874 18.6358C45.1162 18.6358 42.7461 17.6541 40.9987 15.9067C39.2512 14.1592 38.2695 11.7892 38.2695 9.31791C38.2695 6.84665 39.2512 4.4766 40.9987 2.72915C42.7461 0.981706 45.1162 0 47.5874 0ZM47.5862 3.10721C46.7704 3.10729 45.9625 3.26806 45.2088 3.58034C44.4551 3.89263 43.7703 4.35031 43.1934 4.92726C42.0285 6.09245 41.3741 7.67271 41.3743 9.32038C41.3744 10.9681 42.0291 12.5482 43.1943 13.7131C44.3595 14.8781 45.9398 15.5325 47.5874 15.5323C49.2351 15.5323 50.8153 14.8778 51.9804 13.7127C53.1455 12.5476 53.8 10.9674 53.8 9.31976C53.8 7.67209 53.1455 6.0919 51.9804 4.92682C50.8153 3.76174 49.2351 3.10721 47.5874 3.10721H47.5862Z"/>
+          </g></svg>
+        {%- endif -%}
+      </a>
+
+      {%- comment -%}
+        Desktop: "display: contents" lets the tagline and button take part in the
+        bar's flex layout. Mobile: becomes the dropdown opened by the hamburger.
+      {%- endcomment -%}
+      <div class="ecom-banner__bar-panel" id="{{ menu_id }}">
+        {%- if section.settings.tagline != blank -%}
+          <p class="ecom-banner__tagline">{{ section.settings.tagline | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.top_button_label != blank -%}
+          <a
+            class="ecom-banner__btn ecom-banner__btn--top"
+            {% if section.settings.top_button_link != blank %}
+              href="{{ section.settings.top_button_link }}"
+            {% else %}
+              role="link" aria-disabled="true"
+            {% endif %}
+          >
+            <span class="ecom-banner__btn-label">{{ section.settings.top_button_label | escape }}</span>
+            {{ arrow_small }}
+          </a>
+        {%- endif -%}
+      </div>
+    </ecom-banner-menu>
+  {%- endif -%}
+
+  {%- comment -%} 2. Hero {%- endcomment -%}
+  <div class="ecom-banner__hero">
+    <div class="ecom-banner__media">
+      {%- if section.settings.image != blank -%}
+        {%- liquid
+          assign focal_point = section.settings.image.presentation.focal_point | default: 'center'
+          assign image_style = 'object-position: ' | append: focal_point | append: ';'
+        -%}
+        {{
+          section.settings.image
+          | image_url: width: 2880
+          | image_tag:
+            class: 'ecom-banner__image',
+            widths: '375, 750, 1100, 1440, 1920, 2880',
+            sizes: '(min-width: 750px) 100vw, 686px',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: section.settings.image.alt,
+            style: image_style
+        }}
+      {%- elsif request.design_mode -%}
+        {{ 'hero-apparel-1' | placeholder_svg_tag: 'ecom-banner__image ecom-banner__image--placeholder' }}
+      {%- endif -%}
+    </div>
+
+    <div class="ecom-banner__content">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="ecom-banner__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="ecom-banner__description">
+          {%- if section.settings.description_mobile != blank -%}
+            <span class="ecom-banner__desktop-only">{{ section.settings.description | escape | newline_to_br }}</span>
+            <span class="ecom-banner__mobile-only">{{ section.settings.description_mobile | escape | newline_to_br }}</span>
+          {%- else -%}
+            {{ section.settings.description | escape | newline_to_br }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank -%}
+        <a
+          class="ecom-banner__btn ecom-banner__btn--hero"
+          {% if section.settings.button_link != blank %}
+            href="{{ section.settings.button_link }}"
+          {% else %}
+            role="link" aria-disabled="true"
+          {% endif %}
+        >
+          <span class="ecom-banner__btn-label">{{ section.settings.button_label | escape }}</span>
+          {{ arrow_large }}
+          {{ arrow_small }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} 3. Bottom strip {%- endcomment -%}
+  {%- if section.settings.strip_text != blank -%}
+    <div class="ecom-banner__strip">
+      <p class="ecom-banner__strip-text">
+        {%- if section.settings.strip_text_mobile != blank -%}
+          <span class="ecom-banner__desktop-only">{{ section.settings.strip_text | escape }}</span>
+          <span class="ecom-banner__mobile-only">{{ section.settings.strip_text_mobile | escape }}</span>
+        {%- else -%}
+          {{ section.settings.strip_text | escape }}
+        {%- endif -%}
+      </p>
+    </div>
+  {%- endif -%}
+</div>
+
+{% style %}
+  /* ==========================================================================
+     Ecom Banner
+     Desktop values come from the 1440px Figma frame and scale down fluidly
+     between 750px and 1440px (px value / 1440 = vw value). Mobile values
+     come from the 375px frame.
+     ========================================================================== */
+
+  .ecom-banner {
+    --ecom-banner-black: #000;
+    --ecom-banner-white: #fff;
+    --ecom-banner-yellow: #fff544;
+    --ecom-banner-bar-bg: #f5f5f5;
+    --ecom-banner-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ecom-banner-duration: 0.4s;
+
+    font-family: var(--ecom-banner-font);
+    font-weight: 400;
+    color: var(--ecom-banner-black);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* :where() keeps this reset at zero specificity so component rules win. */
+  .ecom-banner :where(p, h2) {
+    margin: 0;
+  }
+
+  .ecom-banner__mobile-only {
+    display: none;
+  }
+
+  /* ---------- Buttons (shared) ---------------------------------------------
+     A colour layer (::before) grows from a 1px sliver on the left to the full
+     width on hover, as in the Figma component variants. */
+
+  .ecom-banner__btn {
+    --btn-bg: var(--ecom-banner-black);
+    --btn-fill: var(--ecom-banner-yellow);
+    --btn-color: var(--ecom-banner-white);
+    --btn-color-hover: var(--ecom-banner-black);
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    background-color: var(--btn-bg);
+    color: var(--btn-color);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20.48px;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color var(--ecom-banner-duration) var(--ecom-banner-ease),
+      box-shadow var(--ecom-banner-duration) var(--ecom-banner-ease);
+  }
+
+  .ecom-banner__btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--btn-fill);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--ecom-banner-duration) var(--ecom-banner-ease);
+  }
+
+  .ecom-banner__btn:hover,
+  .ecom-banner__btn:focus-visible {
+    color: var(--btn-color-hover);
+    box-shadow: 0 2px 2px rgb(0 0 0 / 0.2);
+  }
+
+  .ecom-banner__btn:hover::before,
+  .ecom-banner__btn:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .ecom-banner__btn-label {
+    text-align: center;
+  }
+
+  .ecom-banner__arrow {
+    flex-shrink: 0;
+    height: 11.046px;
+  }
+
+  .ecom-banner__arrow--small {
+    width: 25.5px;
+  }
+
+  .ecom-banner__arrow--large {
+    width: 27.007px;
+  }
+
+  /* "Choose gift": yellow, filled black on hover (207 x 44). */
+  .ecom-banner__btn--top {
+    --btn-bg: var(--ecom-banner-yellow);
+    --btn-fill: var(--ecom-banner-black);
+    --btn-color: var(--ecom-banner-black);
+    --btn-color-hover: var(--ecom-banner-white);
+
+    min-width: 207px;
+    height: 44px;
+    padding: 0 21px 0 41px;
+  }
+
+  .ecom-banner__btn--top .ecom-banner__btn-label {
+    min-width: 102px;
+    margin-right: 17px;
+  }
+
+  /* "Shop now": black, filled yellow on hover (220 x 50). */
+  .ecom-banner__btn--hero {
+    min-width: 220px;
+    height: 50px;
+    padding: 0 23px 0 55px;
+  }
+
+  .ecom-banner__btn--hero .ecom-banner__btn-label {
+    min-width: 87px;
+    margin-right: 28px;
+  }
+
+  .ecom-banner__btn--hero .ecom-banner__arrow--small {
+    display: none;
+  }
+
+  /* ---------- 1. Top bar ---------------------------------------------------- */
+
+  .ecom-banner__bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 50px;
+    background-color: var(--ecom-banner-bar-bg);
+  }
+
+  .ecom-banner__menu-toggle {
+    display: none;
+  }
+
+  .ecom-banner__logo {
+    display: block;
+    flex-shrink: 0;
+    color: var(--ecom-banner-black);
+    line-height: 0;
+  }
+
+  .ecom-banner__logo-svg {
+    width: 151.444px;
+    height: 19px;
+  }
+
+  .ecom-banner__logo-img {
+    width: auto;
+    height: 19px;
+  }
+
+  .ecom-banner__bar-panel {
+    display: contents;
+  }
+
+  .ecom-banner__tagline {
+    font-size: 16px;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  /* ---------- 2. Hero ------------------------------------------------------- */
+
+  .ecom-banner__hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: clamp(420px, 54.1667vw, 780px);
+    padding-bottom: clamp(24px, 3.5417vw, 51px);
+    /* 67px from the left of a centred 1440px frame. */
+    padding-left: max(clamp(32px, 4.6528vw, 67px), calc((100% - 1440px) / 2 + 67px));
+    padding-right: 32px;
+    overflow: hidden;
+    background-color: var(--ecom-banner-white);
+  }
+
+  .ecom-banner__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ecom-banner__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ecom-banner__image--placeholder {
+    opacity: 0.15;
+  }
+
+  .ecom-banner__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(24px, 3.4722vw, 50px);
+  }
+
+  .ecom-banner__heading {
+    font-family: inherit;
+    font-size: clamp(36px, 4.8611vw, 70px);
+    font-weight: var(--ecom-banner-font-medium-weight, 500);
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    color: inherit;
+  }
+
+  .ecom-banner__description {
+    /* Stays clear of the artwork, which starts at 550px of 1440px. */
+    max-width: clamp(300px, 33.5417vw, 483px);
+    font-size: clamp(14px, 1.3889vw, 20px);
+    line-height: 1.4;
+  }
+
+  /* ---------- 3. Bottom strip ----------------------------------------------- */
+
+  .ecom-banner__strip {
+    display: flex;
+    justify-content: center;
+    padding: 10px 50px;
+    background-color: var(--ecom-banner-bar-bg);
+  }
+
+  .ecom-banner__strip-text {
+    font-size: 16px;
+    line-height: 14px;
+    text-align: center;
+  }
+
+  /* ==========================================================================
+     Mobile (375px Figma frame)
+     ========================================================================== */
+  @media screen and (max-width: 749px) {
+    .ecom-banner__desktop-only {
+      display: none;
+    }
+
+    .ecom-banner__mobile-only {
+      display: inline;
+    }
+
+    /* Top bar: hamburger left, logo centred, 65px tall. */
+    .ecom-banner__bar {
+      justify-content: center;
+      height: 65px;
+      padding: 0 16px;
+      background-color: #f7f7f7;
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.15);
+    }
+
+    .ecom-banner__menu-toggle {
+      position: absolute;
+      top: 50%;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 10px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: none;
+      color: var(--ecom-banner-black);
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    /* Larger tap target without moving the icon. */
+    .ecom-banner__menu-toggle::after {
+      content: '';
+      position: absolute;
+      inset: -16px;
+    }
+
+    .ecom-banner__menu-toggle svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 12px;
+    }
+
+    /* Dropdown holding the tagline and "Choose gift" button. */
+    .ecom-banner__bar-panel {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 16px;
+      background-color: #f7f7f7;
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.15);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition:
+        opacity 0.25s var(--ecom-banner-ease),
+        transform 0.25s var(--ecom-banner-ease),
+        visibility 0s linear 0.25s;
+    }
+
+    .ecom-banner__bar.is-open .ecom-banner__bar-panel {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    /* Hero: 421px tall, centred text, artwork in the lower part. */
+    .ecom-banner__hero {
+      display: block;
+      height: 421px;
+      padding: 0 16px;
+      text-align: center;
+    }
+
+    .ecom-banner__media {
+      inset: 157px auto 0 calc(50% + 15.5px);
+      width: 686px;
+      transform: translateX(-50%);
+    }
+
+    .ecom-banner__content {
+      position: static;
+      display: block;
+      padding-top: 49px;
+    }
+
+    .ecom-banner__heading {
+      font-size: 30px;
+    }
+
+    .ecom-banner__description {
+      max-width: 340px;
+      margin: 24px auto 0;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .ecom-banner__btn--hero {
+      position: absolute;
+      top: 337px;
+      left: 50%;
+      z-index: 1;
+      min-width: 193px;
+      height: 45px;
+      padding: 0 20px;
+      --btn-color: #f5f5f5;
+      transform: translateX(-50%);
+    }
+
+    .ecom-banner__btn--hero .ecom-banner__btn-label {
+      min-width: 119px;
+      margin-right: 10px;
+    }
+
+    .ecom-banner__btn--hero .ecom-banner__arrow--large {
+      display: none;
+    }
+
+    .ecom-banner__btn--hero .ecom-banner__arrow--small {
+      display: block;
+      width: 24px;
+      overflow: visible;
+    }
+
+    .ecom-banner__strip {
+      padding: 10px 16px;
+    }
+
+    .ecom-banner__strip-text {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ecom-banner__btn,
+    .ecom-banner__btn::before,
+    .ecom-banner__bar-panel {
+      transition: none;
+    }
+  }
+{% endstyle %}
+
+{% javascript %}
+  /**
+   * <ecom-banner-menu>
+   * Opens and closes the mobile dropdown (tagline + "Choose gift") from the
+   * hamburger. Closes on Escape, on a click outside, and when the viewport
+   * grows to desktop, where the dropdown is not used.
+   */
+  if (!customElements.get('ecom-banner-menu')) {
+    class EcomBannerMenu extends HTMLElement {
+      connectedCallback() {
+        this.toggleButton = this.querySelector('[data-menu-toggle]');
+        if (!this.toggleButton) return;
+
+        this.desktopQuery = window.matchMedia('(min-width: 750px)');
+
+        this.onToggle = () => this.setOpen(!this.classList.contains('is-open'));
+        this.onKeydown = (event) => {
+          if (event.key === 'Escape' && this.classList.contains('is-open')) {
+            this.setOpen(false);
+            this.toggleButton.focus();
+          }
+        };
+        this.onDocumentClick = (event) => {
+          if (!this.contains(event.target)) this.setOpen(false);
+        };
+        this.onBreakpoint = (event) => {
+          if (event.matches) this.setOpen(false);
+        };
+
+        this.toggleButton.addEventListener('click', this.onToggle);
+        this.addEventListener('keydown', this.onKeydown);
+        this.desktopQuery.addEventListener('change', this.onBreakpoint);
+      }
+
+      disconnectedCallback() {
+        if (!this.toggleButton) return;
+        this.toggleButton.removeEventListener('click', this.onToggle);
+        this.removeEventListener('keydown', this.onKeydown);
+        this.desktopQuery.removeEventListener('change', this.onBreakpoint);
+        document.removeEventListener('click', this.onDocumentClick);
+      }
+
+      /** @param {boolean} open */
+      setOpen(open) {
+        this.classList.toggle('is-open', open);
+        this.toggleButton.setAttribute('aria-expanded', String(open));
+
+        // Only listen for outside clicks while the dropdown is open.
+        if (open) {
+          document.addEventListener('click', this.onDocumentClick);
+        } else {
+          document.removeEventListener('click', this.onDocumentClick);
+        }
+      }
+    }
+
+    customElements.define('ecom-banner-menu', EcomBannerMenu);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Ecom Banner",
+  "tag": "section",
+  "class": "ecom-banner-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "font_picker",
+      "id": "font",
+      "label": "Font",
+      "info": "Headings use the 500 weight of this font when it exists.",
+      "default": "jost_n4"
+    },
+    {
+      "type": "header",
+      "content": "Top bar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_top_bar",
+      "label": "Show top bar",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Leave empty to use the TISSO VISON logo from the design."
+    },
+    {
+      "type": "url",
+      "id": "logo_link",
+      "label": "Logo link"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "Tagline",
+      "default": "Find the ideal gift for your loved ones."
+    },
+    {
+      "type": "text",
+      "id": "top_button_label",
+      "label": "Button label",
+      "default": "choose gift"
+    },
+    {
+      "type": "url",
+      "id": "top_button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image",
+      "info": "Used on desktop and mobile. Recommended size: 2880 x 1560 px. Set a focal point to control the mobile crop."
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "The Gift Guide"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season."
+    },
+    {
+      "type": "textarea",
+      "id": "description_mobile",
+      "label": "Description on mobile",
+      "info": "Leave empty to use the description above.",
+      "default": "Discover Joy: Your Ultimate Holiday Gift Destination."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Bottom strip"
+    },
+    {
+      "type": "text",
+      "id": "strip_text",
+      "label": "Text",
+      "default": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL"
+    },
+    {
+      "type": "text",
+      "id": "strip_text_mobile",
+      "label": "Text on mobile",
+      "info": "Leave empty to use the text above.",
+      "default": "SUSTAINABLE, ETHICALLY MADE ACTIVEWEAR"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Ecom Banner"
+    }
+  ]
+}
+{% endschema %}
