@@ -1,22 +1,3 @@
-{% comment %}
-  Ecom Banner
-  ------------------------------------------------------------------
-  Hero banner for the Gift Guide page, built from the Figma design
-  (desktop frame 1440 x 878, mobile frame 375 x 520).
-
-  Structure:
-    1. Top bar     – logo, tagline and "Choose gift" button.
-                     On mobile the tagline + button collapse into a
-                     dropdown opened by the hamburger.
-    2. Hero        – background image (desktop + optional mobile image),
-                     heading, description and "Shop now" button.
-    3. Bottom strip – one line of text.
-
-  Every piece of text, link and image is editable from the customizer.
-  Static CSS and JS live in this file's stylesheet and javascript tags,
-  so Shopify bundles them once, however many times the section is added.
-{% endcomment %}
-
 {%- liquid
   # Fonts: the merchant picks the family; headings use the 500 weight of it.
   assign font_regular = section.settings.font
