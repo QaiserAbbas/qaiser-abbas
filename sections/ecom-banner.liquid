@@ -46,8 +46,11 @@
         aria-label="Menu"
         data-menu-toggle
       >
-        <svg width="20" height="12" viewBox="0 0 20 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <svg class="ecom-banner__menu-icon-open" width="20" height="12" viewBox="0 0 20 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <path d="M1 6H19M1 1H19M1 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <svg class="ecom-banner__menu-icon-close" width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+          <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
 
@@ -505,6 +508,21 @@
       height: 12px;
     }
 
+    /* Hamburger turns into an X while the dropdown is open. */
+    .ecom-banner__menu-toggle .ecom-banner__menu-icon-close {
+      display: none;
+      width: 14px;
+      height: 14px;
+    }
+
+    .ecom-banner__bar.is-open .ecom-banner__menu-icon-open {
+      display: none;
+    }
+
+    .ecom-banner__bar.is-open .ecom-banner__menu-icon-close {
+      display: block;
+    }
+
     /* Dropdown holding the tagline and "Choose gift" button. */
     .ecom-banner__bar-panel {
       position: absolute;
@@ -725,7 +743,8 @@
     {
       "type": "url",
       "id": "top_button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "default": "/collections/all"
     },
     {
       "type": "header",
@@ -771,7 +790,8 @@
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "default": "/collections/all"
     },
     {
       "type": "header",
