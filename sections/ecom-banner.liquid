@@ -8,8 +8,8 @@
     1. Top bar     – logo, tagline and "Choose gift" button.
                      On mobile the tagline + button collapse into a
                      dropdown opened by the hamburger.
-    2. Hero        – one background image (shared by desktop and
-                     mobile), heading, description and "Shop now" button.
+    2. Hero        – background image (desktop + optional mobile image),
+                     heading, description and "Shop now" button.
     3. Bottom strip – one line of text.
 
   Every piece of text, link and image is editable from the customizer.
@@ -27,6 +27,7 @@
 
   assign logo_link = section.settings.logo_link | default: routes.root_url
   assign menu_id = 'EcomBannerMenu-' | append: section.id
+  assign mobile_widths = '375,750,1100,1500' | split: ','
 -%}
 
 {%- capture arrow_small -%}
@@ -123,24 +124,48 @@
 
   {%- comment -%} 2. Hero {%- endcomment -%}
   <div class="ecom-banner__hero">
-    <div class="ecom-banner__media">
-      {%- if section.settings.image != blank -%}
-        {%- liquid
-          assign focal_point = section.settings.image.presentation.focal_point | default: 'center'
-          assign image_style = 'object-position: ' | append: focal_point | append: ';'
-        -%}
-        {{
-          section.settings.image
-          | image_url: width: 2880
-          | image_tag:
-            class: 'ecom-banner__image',
-            widths: '375, 750, 1100, 1440, 1920, 2880',
-            sizes: '(min-width: 750px) 100vw, 686px',
-            loading: 'eager',
-            fetchpriority: 'high',
-            alt: section.settings.image.alt,
-            style: image_style
-        }}
+    {%- liquid
+      # Desktop image falls back to the mobile one and vice versa, so one upload is enough.
+      assign image_desktop = section.settings.image | default: section.settings.image_mobile
+      assign image_mobile = section.settings.image_mobile
+      assign focal_desktop = image_desktop.presentation.focal_point | default: '50% 50%'
+      assign focal_mobile = image_mobile.presentation.focal_point | default: focal_desktop
+    -%}
+    <div
+      class="ecom-banner__media"
+      style="--ecom-banner-focal-desktop: {{ focal_desktop }}; --ecom-banner-focal-mobile: {{ focal_mobile }};"
+    >
+      {%- if image_desktop != blank -%}
+        {%- comment -%}
+          picture + source: phones download only the mobile image (when one is set),
+          desktops only the desktop image.
+        {%- endcomment -%}
+        <picture>
+          {%- if image_mobile != blank -%}
+            {%- capture mobile_srcset -%}
+              {%- for width_string in mobile_widths -%}
+                {%- assign width = width_string | plus: 0 -%}
+                {%- if width < image_mobile.width -%}
+                  {{- image_mobile | image_url: width: width }} {{ width }}w,
+                {%- endif -%}
+              {%- endfor -%}
+              {{- image_mobile | image_url: width: image_mobile.width }} {{ image_mobile.width }}w
+            {%- endcapture -%}
+            <source media="(max-width: 749px)" srcset="{{ mobile_srcset }}" sizes="100vw">
+          {%- endif -%}
+
+          {{
+            image_desktop
+            | image_url: width: 2880
+            | image_tag:
+              class: 'ecom-banner__image',
+              widths: '375, 750, 1100, 1440, 1920, 2880',
+              sizes: '100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              alt: image_desktop.alt
+          }}
+        </picture>
       {%- elsif request.design_mode -%}
         {{ 'hero-apparel-1' | placeholder_svg_tag: 'ecom-banner__image ecom-banner__image--placeholder' }}
       {%- endif -%}
@@ -392,10 +417,15 @@
     inset: 0;
   }
 
+  .ecom-banner__media picture {
+    display: contents;
+  }
+
   .ecom-banner__image {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--ecom-banner-focal-desktop, center);
   }
 
   .ecom-banner__image--placeholder {
@@ -531,10 +561,13 @@
       text-align: center;
     }
 
+    /* Artwork area from the mobile frame: full width x 264px, below the text. */
     .ecom-banner__media {
-      inset: 157px auto 0 calc(50% + 15.5px);
-      width: 686px;
-      transform: translateX(-50%);
+      inset: 157px 0 0;
+    }
+
+    .ecom-banner__image {
+      object-position: var(--ecom-banner-focal-mobile, center);
     }
 
     .ecom-banner__content {
@@ -720,8 +753,14 @@
     {
       "type": "image_picker",
       "id": "image",
-      "label": "Background image",
-      "info": "Used on desktop and mobile. Recommended size: 2880 x 1560 px. Set a focal point to control the mobile crop."
+      "label": "Background image (desktop)",
+      "info": "Recommended size: 2880 x 1560 px. Also used on mobile when no mobile image is set."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Background image (mobile)",
+      "info": "Fills the full-width artwork area below the text (375 x 264 px on a 375 px screen). Recommended size: 750 x 528 px. Leave empty to use the desktop image."
     },
     {
       "type": "text",
