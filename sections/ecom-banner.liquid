@@ -1,5 +1,4 @@
 {%- liquid
-  # Fonts: the merchant picks the family; headings use the 500 weight of it.
   assign font_regular = section.settings.font
   assign font_medium = font_regular | font_modify: 'weight', '500'
   if font_medium == blank
@@ -23,7 +22,6 @@
   </svg>
 {%- endcapture -%}
 
-{%- comment -%} Font faces and font variables need Liquid, so they use the style tag. {%- endcomment -%}
 {% style %}
   {{ font_regular | font_face: font_display: 'swap' }}
   {{ font_medium | font_face: font_display: 'swap' }}
@@ -35,16 +33,14 @@
 {% endstyle %}
 
 <div class="ecom-banner">
-  {%- comment -%} 1. Top bar {%- endcomment -%}
   {%- if section.settings.show_top_bar -%}
-    <ecom-banner-menu class="ecom-banner__bar">
+    <div class="ecom-banner__bar">
       <button
         type="button"
         class="ecom-banner__menu-toggle"
         aria-expanded="false"
         aria-controls="{{ menu_id }}"
         aria-label="Menu"
-        data-menu-toggle
       >
         <svg class="ecom-banner__menu-icon-open" width="20" height="12" viewBox="0 0 20 12" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
           <path d="M1 6H19M1 1H19M1 11H19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -80,10 +76,6 @@
         {%- endif -%}
       </a>
 
-      {%- comment -%}
-        Desktop: "display: contents" lets the tagline and button take part in the
-        bar's flex layout. Mobile: becomes the dropdown opened by the hamburger.
-      {%- endcomment -%}
       <div class="ecom-banner__bar-panel" id="{{ menu_id }}">
         {%- if section.settings.tagline != blank -%}
           <p class="ecom-banner__tagline">{{ section.settings.tagline | escape }}</p>
@@ -103,13 +95,11 @@
           </a>
         {%- endif -%}
       </div>
-    </ecom-banner-menu>
+    </div>
   {%- endif -%}
 
-  {%- comment -%} 2. Hero {%- endcomment -%}
   <div class="ecom-banner__hero">
     {%- liquid
-      # Desktop image falls back to the mobile one and vice versa, so one upload is enough.
       assign image_desktop = section.settings.image | default: section.settings.image_mobile
       assign image_mobile = section.settings.image_mobile
       assign focal_desktop = image_desktop.presentation.focal_point | default: '50% 50%'
@@ -120,10 +110,6 @@
       style="--ecom-banner-focal-desktop: {{ focal_desktop }}; --ecom-banner-focal-mobile: {{ focal_mobile }};"
     >
       {%- if image_desktop != blank -%}
-        {%- comment -%}
-          picture + source: phones download only the mobile image (when one is set),
-          desktops only the desktop image.
-        {%- endcomment -%}
         <picture>
           {%- if image_mobile != blank -%}
             {%- capture mobile_srcset -%}
@@ -188,7 +174,6 @@
     </div>
   </div>
 
-  {%- comment -%} 3. Bottom strip {%- endcomment -%}
   {%- if section.settings.strip_text != blank -%}
     <div class="ecom-banner__strip">
       <p class="ecom-banner__strip-text">
@@ -204,13 +189,6 @@
 </div>
 
 {% style %}
-  /* ==========================================================================
-     Ecom Banner
-     Desktop values come from the 1440px Figma frame and scale down fluidly
-     between 750px and 1440px (px value / 1440 = vw value). Mobile values
-     come from the 375px frame.
-     ========================================================================== */
-
   .ecom-banner {
     --ecom-banner-black: #000;
     --ecom-banner-white: #fff;
@@ -225,7 +203,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* :where() keeps this reset at zero specificity so component rules win. */
   .ecom-banner :where(p, h2) {
     margin: 0;
   }
@@ -233,10 +210,6 @@
   .ecom-banner__mobile-only {
     display: none;
   }
-
-  /* ---------- Buttons (shared) ---------------------------------------------
-     A colour layer (::before) grows from a 1px sliver on the left to the full
-     width on hover, as in the Figma component variants. */
 
   .ecom-banner__btn {
     --btn-bg: var(--ecom-banner-black);
@@ -304,7 +277,6 @@
     width: 27.007px;
   }
 
-  /* "Choose gift": yellow, filled black on hover (207 x 44). */
   .ecom-banner__btn--top {
     --btn-bg: var(--ecom-banner-yellow);
     --btn-fill: var(--ecom-banner-black);
@@ -321,7 +293,6 @@
     margin-right: 17px;
   }
 
-  /* "Shop now": black, filled yellow on hover (220 x 50). */
   .ecom-banner__btn--hero {
     min-width: 220px;
     height: 50px;
@@ -336,8 +307,6 @@
   .ecom-banner__btn--hero .ecom-banner__arrow--small {
     display: none;
   }
-
-  /* ---------- 1. Top bar ---------------------------------------------------- */
 
   .ecom-banner__bar {
     position: relative;
@@ -379,8 +348,6 @@
     line-height: 14px;
     text-align: center;
   }
-
-  /* ---------- 2. Hero ------------------------------------------------------- */
 
   .ecom-banner__hero {
     position: relative;
@@ -435,13 +402,10 @@
   }
 
   .ecom-banner__description {
-    /* Stays clear of the artwork, which starts at 550px of 1440px. */
     max-width: clamp(300px, 33.5417vw, 483px);
     font-size: clamp(14px, 1.3889vw, 20px);
     line-height: 1.4;
   }
-
-  /* ---------- 3. Bottom strip ----------------------------------------------- */
 
   .ecom-banner__strip {
     display: flex;
@@ -456,9 +420,6 @@
     text-align: center;
   }
 
-  /* ==========================================================================
-     Mobile (375px Figma frame)
-     ========================================================================== */
   @media screen and (max-width: 749px) {
     .ecom-banner__desktop-only {
       display: none;
@@ -468,7 +429,6 @@
       display: inline;
     }
 
-    /* Top bar: hamburger left, logo centred, 65px tall. */
     .ecom-banner__bar {
       justify-content: center;
       height: 65px;
@@ -495,7 +455,6 @@
       transform: translateY(-50%);
     }
 
-    /* Larger tap target without moving the icon. */
     .ecom-banner__menu-toggle::after {
       content: '';
       position: absolute;
@@ -508,7 +467,6 @@
       height: 12px;
     }
 
-    /* Hamburger turns into an X while the dropdown is open. */
     .ecom-banner__menu-toggle .ecom-banner__menu-icon-close {
       display: none;
       width: 14px;
@@ -523,7 +481,6 @@
       display: block;
     }
 
-    /* Dropdown holding the tagline and "Choose gift" button. */
     .ecom-banner__bar-panel {
       position: absolute;
       top: 100%;
@@ -552,7 +509,6 @@
       transition-delay: 0s;
     }
 
-    /* Hero: 421px tall, centred text, artwork in the lower part. */
     .ecom-banner__hero {
       display: block;
       height: 421px;
@@ -560,7 +516,6 @@
       text-align: center;
     }
 
-    /* Artwork area from the mobile frame: full width x 264px, below the text. */
     .ecom-banner__media {
       inset: 157px 0 0;
     }
@@ -632,63 +587,35 @@
 {% endstyle %}
 
 {% javascript %}
-  /**
-   * <ecom-banner-menu>
-   * Opens and closes the mobile dropdown (tagline + "Choose gift") from the
-   * hamburger. Closes on Escape, on a click outside, and when the viewport
-   * grows to desktop, where the dropdown is not used.
-   */
-  if (!customElements.get('ecom-banner-menu')) {
-    class EcomBannerMenu extends HTMLElement {
-      connectedCallback() {
-        this.toggleButton = this.querySelector('[data-menu-toggle]');
-        if (!this.toggleButton) return;
-
-        this.desktopQuery = window.matchMedia('(min-width: 750px)');
-
-        this.onToggle = () => this.setOpen(!this.classList.contains('is-open'));
-        this.onKeydown = (event) => {
-          if (event.key === 'Escape' && this.classList.contains('is-open')) {
-            this.setOpen(false);
-            this.toggleButton.focus();
-          }
-        };
-        this.onDocumentClick = (event) => {
-          if (!this.contains(event.target)) this.setOpen(false);
-        };
-        this.onBreakpoint = (event) => {
-          if (event.matches) this.setOpen(false);
-        };
-
-        this.toggleButton.addEventListener('click', this.onToggle);
-        this.addEventListener('keydown', this.onKeydown);
-        this.desktopQuery.addEventListener('change', this.onBreakpoint);
-      }
-
-      disconnectedCallback() {
-        if (!this.toggleButton) return;
-        this.toggleButton.removeEventListener('click', this.onToggle);
-        this.removeEventListener('keydown', this.onKeydown);
-        this.desktopQuery.removeEventListener('change', this.onBreakpoint);
-        document.removeEventListener('click', this.onDocumentClick);
-      }
-
-      /** @param {boolean} open */
-      setOpen(open) {
-        this.classList.toggle('is-open', open);
-        this.toggleButton.setAttribute('aria-expanded', String(open));
-
-        // Only listen for outside clicks while the dropdown is open.
-        if (open) {
-          document.addEventListener('click', this.onDocumentClick);
-        } else {
-          document.removeEventListener('click', this.onDocumentClick);
-        }
-      }
-    }
-
-    customElements.define('ecom-banner-menu', EcomBannerMenu);
+  function setMenuOpen(menu, open) {
+    menu.classList.toggle('is-open', open);
+    menu.querySelector('.ecom-banner__menu-toggle').setAttribute('aria-expanded', open);
   }
+
+  document.addEventListener('click', (event) => {
+    const clickedMenu = event.target.closest('.ecom-banner__bar');
+
+    // Close any open banner menu the click was outside of.
+    document.querySelectorAll('.ecom-banner__bar.is-open').forEach((menu) => {
+      if (menu !== clickedMenu) setMenuOpen(menu, false);
+    });
+
+    if (event.target.closest('.ecom-banner__menu-toggle')) {
+      setMenuOpen(clickedMenu, !clickedMenu.classList.contains('is-open'));
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const menu = event.target.closest('.ecom-banner__bar.is-open');
+    if (event.key === 'Escape' && menu) {
+      setMenuOpen(menu, false);
+      menu.querySelector('.ecom-banner__menu-toggle').focus();
+    }
+  });
+
+  matchMedia('(min-width: 750px)').addEventListener('change', (event) => {
+    if (event.matches) document.querySelectorAll('.ecom-banner__bar.is-open').forEach((menu) => setMenuOpen(menu, false));
+  });
 {% endjavascript %}
 
 {% schema %}
