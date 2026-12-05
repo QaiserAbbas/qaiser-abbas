@@ -11,7 +11,6 @@
   "sections": {
     "ecom_banner_N9Cmfw": {
       "type": "ecom-banner",
-      "disabled": true,
       "name": "Ecom Banner",
       "settings": {
         "font": "jost_n4",
@@ -103,7 +102,6 @@
         "product_W3aaTT",
         "product_WwAnMM"
       ],
-      "disabled": true,
       "name": "Ecom Grid",
       "settings": {
         "heading": "Tisso vison in the wild",
