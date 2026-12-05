@@ -69,6 +69,7 @@
       },
       "strings": {
         "addToCart": {{ section.settings.add_to_cart_label | json }},
+        "adding": "Adding",
         "soldOut": {{ 'products.product.sold_out' | t | json }},
         "unavailable": {{ 'products.product.unavailable' | t | json }},
         "choose": "Please choose your [option].",
@@ -284,6 +285,7 @@
                   <button type="submit" class="ecom-popup__add" data-add-to-cart>
                     <span class="ecom-popup__add-label">{{ section.settings.add_to_cart_label | escape }}</span>
                     {{ icon_arrow }}
+                    <span class="ecom-popup__add-spinner" aria-hidden="true"></span>
                   </button>
                 </form>
               </div>
@@ -798,6 +800,37 @@
     height: 11.05px;
   }
 
+  .ecom-popup__add-spinner {
+    display: none;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: ecom-popup-spin 0.7s linear infinite;
+  }
+
+  .ecom-popup__add.is-loading,
+  .ecom-popup__add.is-loading:disabled {
+    cursor: progress;
+    opacity: 1;
+  }
+
+  .ecom-popup__add.is-loading .ecom-popup__add-arrow {
+    display: none;
+  }
+
+  .ecom-popup__add.is-loading .ecom-popup__add-spinner {
+    display: block;
+  }
+
+  @keyframes ecom-popup-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   .ecom-popup__options {
     margin-bottom: 51px;
   }
@@ -856,6 +889,10 @@
     .ecom-popup__select-chevron {
       transition: none;
       animation: none;
+    }
+
+    .ecom-popup__add-spinner {
+      animation-duration: 1.6s;
     }
   }
 {% endstyle %}
@@ -946,8 +983,11 @@
       if (allPicked && !variant) buttonText = config.strings.unavailable;
       if (variant && !variant.available) buttonText = config.strings.soldOut;
 
-      popup.querySelector('.ecom-popup__add-label').textContent = buttonText;
-      popup.querySelector('[data-add-to-cart]').disabled = buttonText !== config.strings.addToCart;
+      const button = popup.querySelector('[data-add-to-cart]');
+      if (!button.classList.contains('is-loading')) {
+        popup.querySelector('.ecom-popup__add-label').textContent = buttonText;
+        button.disabled = buttonText !== config.strings.addToCart;
+      }
       showMessage(popup, '');
 
       return variant;
@@ -969,9 +1009,23 @@
       return hasOneOf(bonus.colors) && hasOneOf(bonus.sizes);
     }
 
+    function setLoading(popup, isLoading) {
+      const config = getConfig(popup);
+      const button = popup.querySelector('[data-add-to-cart]');
+
+      button.classList.toggle('is-loading', isLoading);
+      button.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+      button.disabled = isLoading;
+      popup.querySelector('.ecom-popup__add-label').textContent = isLoading
+        ? config.strings.adding
+        : config.strings.addToCart;
+    }
+
     async function addToCart(popup) {
       const config = getConfig(popup);
       const button = popup.querySelector('[data-add-to-cart]');
+      if (button.classList.contains('is-loading')) return;
+
       const missing = getSelectedOptions(popup).indexOf(null);
 
       // Every option has to be picked first.
@@ -990,7 +1044,7 @@
         items.push({ id: config.bonus.variantId, quantity: 1 });
       }
 
-      button.disabled = true;
+      setLoading(popup, true);
 
       try {
         const response = await fetch(config.cartAddUrl + '.js', {
@@ -1001,15 +1055,15 @@
         const data = await response.json();
 
         if (!response.ok) {
+          setLoading(popup, false);
           showMessage(popup, data.description || config.strings.error);
-          button.disabled = false;
           return;
         }
 
         window.location.href = config.cartUrl;
       } catch (error) {
+        setLoading(popup, false);
         showMessage(popup, config.strings.error);
-        button.disabled = false;
       }
     }
 
@@ -1049,6 +1103,15 @@
 
       event.preventDefault();
       addToCart(popup);
+    });
+
+    // Coming back from the cart with the browser's back button can restore
+    // the page mid-load, so clear any spinner left over.
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      document.querySelectorAll('.ecom-popup [data-add-to-cart].is-loading').forEach(function (button) {
+        setLoading(button.closest('.ecom-popup'), false);
+      });
     });
   })();
 {% endjavascript %}
