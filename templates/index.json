@@ -18,14 +18,14 @@
         "logo_link": "",
         "tagline": "Find the ideal gift for your loved ones.",
         "top_button_label": "choose gift",
-        "top_button_link": "shopify://collections",
+        "top_button_link": "/collections/all",
         "image": "shopify://shop_images/Group_1000008197.jpg",
         "image_mobile": "shopify://shop_images/Frame.jpg",
         "heading": "The Gift Guide",
         "description": "Discover Joy: Your Ultimate Holiday Gift Destination. Explore our curated selection and find the perfect gifts to delight your loved ones this holiday season.",
         "description_mobile": "Discover Joy: Your Ultimate Holiday Gift Destination.",
         "button_label": "Shop Now",
-        "button_link": "shopify://collections",
+        "button_link": "/collections/all",
         "strip_text": "SUSTAINABLE, ETHICALLY MADE CLOTHES IN SIZES XXS TO 6XL",
         "strip_text_mobile": "SUSTAINABLE, ETHICALLY MADE ACTIVEWEAR"
       }
