@@ -7,6 +7,9 @@
 
   assign bonus_product = section.settings.bonus_product
   if bonus_product == blank
+    assign bonus_product = all_products['dark-winter-jacket']
+  endif
+  if bonus_product == blank
     assign bonus_product = all_products['soft-winter-jacket']
   endif
   assign bonus_variant = bonus_product.selected_or_first_available_variant
@@ -90,6 +93,23 @@
           assign tile_image = block.settings.image | default: product.featured_media.preview_image
           assign tile_alt = tile_image.alt | default: product.title | escape
           assign popup_id = 'EcomGridPopup-' | append: block.id
+
+          # Tiles are near-square and crop wide photos (object-fit: cover), so a
+          # landscape image is drawn wider than the tile. Scale `sizes` by how
+          # much wider, so the browser fetches a file big enough to stay sharp.
+          # 444 / 433 and 186.42 / 169 are the tile height-to-width ratios.
+          assign image_scale = 1
+          assign image_scale_mobile = 1
+          if tile_image != blank
+            assign image_scale = tile_image.aspect_ratio | times: 1.0254 | at_least: 1 | round: 3
+            assign image_scale_mobile = tile_image.aspect_ratio | times: 1.1031 | at_least: 1 | round: 3
+          endif
+          assign image_width_desktop = 433 | times: image_scale | ceil
+          capture image_sizes
+            echo '(min-width: 1440px) ' | append: image_width_desktop | append: 'px, '
+            echo '(min-width: 750px) calc((100vw - 40px) / 3 * ' | append: image_scale | append: '), '
+            echo 'calc((100vw - 37px) / 2 * ' | append: image_scale_mobile | append: ')'
+          endcapture
         -%}
 
         <li
@@ -105,11 +125,11 @@
           {%- if tile_image != blank -%}
             {{
               tile_image
-              | image_url: width: 1300
+              | image_url: width: 1600
               | image_tag:
                 class: 'ecom-grid__image',
-                widths: '340, 510, 680, 866, 1300',
-                sizes: '(min-width: 1440px) 433px, (min-width: 750px) calc((100vw - 40px) / 3), calc((100vw - 37px) / 2)',
+                widths: '340, 510, 680, 866, 1100, 1300, 1600, 2000',
+                sizes: image_sizes,
                 loading: 'lazy',
                 alt: tile_alt
             }}
@@ -789,7 +809,7 @@
 
   .ecom-popup__add-label {
     min-width: 103.9px;
-    margin-right: 7.3px;
+    margin-right: 27.3px;
     text-align: center;
     white-space: nowrap;
   }
@@ -1157,7 +1177,7 @@
       "type": "product",
       "id": "bonus_product",
       "label": "Product to add",
-      "info": "Leave empty to use the product with the handle soft-winter-jacket."
+      "info": "Leave empty to use Soft Winter Jacket (handle dark-winter-jacket)."
     },
     {
       "type": "text",
