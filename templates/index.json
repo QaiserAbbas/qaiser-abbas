@@ -11,6 +11,7 @@
   "sections": {
     "ecom_banner_N9Cmfw": {
       "type": "ecom-banner",
+      "disabled": true,
       "name": "Ecom Banner",
       "settings": {
         "font": "jost_n4",
@@ -102,11 +103,15 @@
         "product_W3aaTT",
         "product_WwAnMM"
       ],
+      "disabled": true,
       "name": "Ecom Grid",
       "settings": {
         "heading": "Tisso vison in the wild",
         "font": "jost_n4",
         "add_to_cart_label": "Add to cart",
+        "bonus_product": "",
+        "bonus_trigger_colors": "Black",
+        "bonus_trigger_sizes": "Medium, M",
         "padding_top": 90,
         "padding_bottom": 51,
         "padding_top_mobile": 40,
